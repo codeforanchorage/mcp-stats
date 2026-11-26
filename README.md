@@ -210,11 +210,13 @@ checks the *answers*, which the access-log 4xx alarms can't see:
 Names in `fleet_probe_legacy_only` (default: `census`) get core checks only.
 It never calls `tools/call`, so the "real usage" widgets are unaffected.
 
-Metrics: `MCPFleet/Probe` `FailedChecks` (dim `MCP`) and `ProbeRuns`
-(heartbeat). Alarms: `<mcp>-probe-failing` (2 consecutive failing runs)
-and `mcp-fleet-probe-not-running`, both to the fleet SNS topic. To see why
-one fired, query `/aws/lambda/mcp-fleet-probe` for
-`level = 'ERROR' and mcp = '<name>'` — each line names the failing check
+Metrics: `MCPFleet/Probe` `FailingMcps` (how many servers failed a check,
+fleet-wide) and `ProbeRuns` (heartbeat). Alarms: `mcp-fleet-probe-failing`
+(2 consecutive failing runs) and `mcp-fleet-probe-not-running`, both to the
+fleet SNS topic. Until 2026-11-25 there was one metric and one alarm per
+MCP; they were folded into one of each to save about $4.80 a month, so the
+alarm no longer names the server. To see which one failed and why, query
+`/aws/lambda/mcp-fleet-probe` for `level = 'ERROR'` — each line names the failing check
 and quotes the response.
 
 Run it locally against prod at any time (no metrics published):

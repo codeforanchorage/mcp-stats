@@ -2,14 +2,15 @@
 
 Runs as a Lambda on an EventBridge schedule (terraform/aws/fleet_probe.tf).
 For each target it sends a handful of MCP requests and checks the answers,
-then publishes per-MCP CloudWatch metrics that the fleet alarms watch:
+then publishes two fleet-wide CloudWatch metrics that the fleet alarms watch:
 
-  MCPFleet/Probe  FailedChecks  (dimension MCP=<name>)  -- 0 when healthy
-  MCPFleet/Probe  ProbeRuns                             -- heartbeat, 1/run
+  MCPFleet/Probe  FailingMcps  -- servers with a failed check; 0 when healthy
+  MCPFleet/Probe  ProbeRuns    -- heartbeat, 1/run
 
-Every failed check is also logged as one JSON line (level=ERROR) with the
-status and a response excerpt, so an alarm can be traced to the exact check
-in CloudWatch Logs.
+The metric does not say WHICH server failed. Every failing server is logged
+as one JSON line (level=ERROR) with its name, the failing checks, the status
+and a response excerpt, so an alarm is traced to the server and the exact
+check in CloudWatch Logs.
 
 Deliberately NEVER calls tools/call: the fleet dashboard's "real usage"
 widgets count tools/call as genuine adoption, and a probe calling tools would
@@ -187,16 +188,15 @@ def publish(results):
     import boto3  # in the Lambda runtime; not needed for local runs
 
     cw = boto3.client("cloudwatch")
-    data = [{"MetricName": "ProbeRuns", "Value": 1, "Unit": "Count"}]
-    for r in results:
-        dims = [{"Name": "MCP", "Value": r["mcp"]}]
-        data.append({"MetricName": "FailedChecks", "Dimensions": dims,
-                     "Value": r["failed"], "Unit": "Count"})
-    # Probe duration is NOT published as a metric: nothing alarmed on it and
-    # 13 extra custom metrics cost ~$3.90/month. It is still in each
-    # "probe ok" / "probe failed" log line as duration_ms.
-    for i in range(0, len(data), 20):  # stay well under the per-call limit
-        cw.put_metric_data(Namespace=NAMESPACE, MetricData=data[i:i + 20])
+    # One fleet-wide count, not one metric per MCP: custom metrics and alarms
+    # are billed each ($0.30 + $0.10 a month), and 13 of each cost ~$4.80 a
+    # month to say what the "probe failed" log line already says. Probe
+    # duration is not a metric either; it is duration_ms in the log lines.
+    failing = sum(1 for r in results if r["failed"])
+    cw.put_metric_data(Namespace=NAMESPACE, MetricData=[
+        {"MetricName": "ProbeRuns", "Value": 1, "Unit": "Count"},
+        {"MetricName": "FailingMcps", "Value": failing, "Unit": "Count"},
+    ])
 
 
 def log_results(results):

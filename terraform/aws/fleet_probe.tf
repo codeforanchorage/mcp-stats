@@ -128,18 +128,22 @@ resource "aws_lambda_permission" "fleet_probe" {
   source_arn    = aws_cloudwatch_event_rule.fleet_probe[0].arn
 }
 
-# One alarm per MCP. Two consecutive failing runs (~30 min at the default
-# schedule) before it fires, so a single cold-start blip or transient
-# upstream hiccup doesn't page. Missing data is NOT breaching here -- the
-# heartbeat alarm below owns "the probe itself stopped running".
-resource "aws_cloudwatch_metric_alarm" "fleet_probe_mcp" {
-  for_each = local.fleet_probe_targets
+# One alarm for the whole fleet, on the count of servers that failed a check.
+# It replaced 13 per-MCP alarms on 13 per-MCP metrics (~$4.80 a month); the
+# price is that the alarm no longer names the server. The log line does.
+#
+# Two consecutive failing runs (~30 min at the default schedule) before it
+# fires, so a single cold-start blip or transient upstream hiccup doesn't
+# page. Two DIFFERENT servers each failing one run in a row also fires it.
+# Missing data is NOT breaching here -- the heartbeat alarm below owns "the
+# probe itself stopped running".
+resource "aws_cloudwatch_metric_alarm" "fleet_probe_failing" {
+  count = var.enable_fleet_probe ? 1 : 0
 
-  alarm_name          = "${each.key}-probe-failing"
-  alarm_description   = "Fleet probe: ${each.key} (${each.value.url}) failed MCP checks on 2 consecutive runs. Failing check names + responses are in /aws/lambda/${local.fleet_probe_name} (filter level = 'ERROR' and mcp = '${each.key}')."
+  alarm_name          = "${local.fleet_probe_name}-failing"
+  alarm_description   = "Fleet probe: at least one MCP failed its checks on 2 consecutive runs. To see which server and which checks, query /aws/lambda/${local.fleet_probe_name} with: filter level = 'ERROR' | fields @timestamp, mcp, failures"
   namespace           = local.fleet_probe_namespace
-  metric_name         = "FailedChecks"
-  dimensions          = { MCP = each.key }
+  metric_name         = "FailingMcps"
   statistic           = "Maximum"
   period              = var.fleet_probe_period_seconds
   evaluation_periods  = 2
@@ -161,7 +165,7 @@ resource "aws_cloudwatch_metric_alarm" "fleet_probe_heartbeat" {
   count = var.enable_fleet_probe ? 1 : 0
 
   alarm_name          = "${local.fleet_probe_name}-not-running"
-  alarm_description   = "The fleet probe Lambda has not completed a run in 2 periods -- it is erroring, timing out, or its schedule is disabled. Per-MCP probe alarms are blind until this clears."
+  alarm_description   = "The fleet probe Lambda has not completed a run in 2 periods -- it is erroring, timing out, or its schedule is disabled. The probe-failing alarm is blind until this clears."
   namespace           = local.fleet_probe_namespace
   metric_name         = "ProbeRuns"
   statistic           = "Sum"
