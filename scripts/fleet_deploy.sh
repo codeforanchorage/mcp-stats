@@ -50,6 +50,7 @@ FLEET=$(cat <<'EOF'
 anchorage-gis|gis_mcp/OpenContext|anchorage-gis-prod|https://anchorage-gis.codeforanchorage.org/mcp
 alaska-geoportal|alaska-gis-mcp|alaska-geoportal-prod|https://alaska-geoportal.codeforanchorage.org/mcp
 checkbook|anchorage-checkbook-mcp|anchorage-checkbook-prod|https://checkbook.codeforanchorage.org/mcp
+alaska-checkbook|alaska-checkbook|alaska-checkbook-prod|https://alaska-checkbook.codeforanchorage.org/mcp
 parcels|anchorage-parcels-mcp|anchorage-parcels-prod|https://anchorage-parcels.codeforanchorage.org/mcp
 ecode|ecode/OpenContext|anchorage-ecode-prod|https://anchorage-ecode.codeforanchorage.org/mcp
 audubon-iba|audubon-iba-mcp|audubon-iba-prod|https://audubon-iba.codeforanchorage.org/mcp

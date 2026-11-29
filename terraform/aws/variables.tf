@@ -115,6 +115,7 @@ variable "fleet_waf_members" {
     census              = { host = "us-census.codeforanchorage.org", rate_limit_per_5min = 2000 }
     anchorage-gis       = { host = "anchorage-gis.codeforanchorage.org", rate_limit_per_5min = 2000, allow_large_body = true } # 2026-11-17: same reason as eCode; used alongside it
     alaska-geoportal    = { host = "alaska-geoportal.codeforanchorage.org", rate_limit_per_5min = 300, allow_large_body = true }
+    alaska-checkbook    = { host = "alaska-checkbook.codeforanchorage.org", rate_limit_per_5min = 2000 }  # 2026-11-29: new; mirrors its prod.tfvars, same reason as eCode
     anchorage-checkbook = { host = "checkbook.codeforanchorage.org", rate_limit_per_5min = 2000 }         # 2026-11-17: same reason as eCode
     anchorage-ecode     = { host = "anchorage-ecode.codeforanchorage.org", rate_limit_per_5min = 2000 }   # 2026-11-13: attorneys via Claude.ai share Anthropic egress IPs
     anchorage-parcels   = { host = "anchorage-parcels.codeforanchorage.org", rate_limit_per_5min = 2000 } # 2026-11-17: same reason as eCode

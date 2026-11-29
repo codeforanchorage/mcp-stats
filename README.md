@@ -72,16 +72,18 @@ All MCP repos carry the `Project = mcp-server` tag. With the default
 | ESRI Living Atlas      | `/aws/lambda/living-atlas-mcp-prod`        | `sourceIp`, `userAgent`    |
 | Anchorage Checkbook    | `/aws/lambda/anchorage-checkbook-mcp-prod` | `sourceIp`, `userAgent`    |
 | Alaska Geoportal       | `/aws/lambda/alaska-geoportal-mcp-prod`    | `sourceIp`, `userAgent`    |
+| Alaska Checkbook       | `/aws/lambda/alaska-checkbook-mcp-prod`    | `sourceIp`, `userAgent`    |
 | Boston OpenData        | `/aws/lambda/boston-opencontext-mcp-prod`  | `ip` only (no `userAgent`) |
 | Census                 | `/aws/lambda/census-mcp-prod`              | `ip` only (no `userAgent`) |
 
-That is 13 MCPs, matching `discovered_mcp_count`. If this table and that
+That is 14 MCPs, matching `discovered_mcp_count`. If this table and that
 output disagree, the output is right — it is what discovery actually
 resolved on the last apply.
 
 The seven servers added 2026-07-13 (Anchorage Parcels, Anchorage eCode,
 Audubon IBA, both San Diego GIS servers, ESRI UC 2026, ESRI Living Atlas),
-Anchorage Checkbook, and Alaska Geoportal (prod since 2026-09-15) all run
+Anchorage Checkbook, Alaska Geoportal (prod since 2026-09-15) and Alaska
+Checkbook (prod since 2026-11-29) all run
 the shared Python `core/` codebase: their Lambda logs carry the full `jsonrpc_*` fields and
 their access logs emit `sourceIp` + `userAgent`, so every widget and saved
 query covers them with no schema gaps.

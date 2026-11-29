@@ -126,6 +126,7 @@ Repos, and the `fleet_waf_members` key each maps to:
 | `ecode/OpenContext` | `anchorage-ecode` |
 | `gis_mcp/OpenContext` | `anchorage-gis` |
 | `alaska-geoportal-mcp` | `alaska-geoportal` |
+| `alaska-checkbook-mcp` | `alaska-checkbook` |
 | `census-mcp-lambda` | `census` |
 | `ebird_aws` | `ebird` |
 
