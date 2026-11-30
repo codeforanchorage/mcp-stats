@@ -103,12 +103,17 @@ variable "fleet_waf_members" {
     size rule (see "large-body exemption" in shared_waf.tf). Set it ONLY for
     a server that takes inline GeoJSON polygons AND sets
     `server_max_body_bytes` in its config.yaml -- with the exemption on, that
-    setting is the only body size limit below API Gateway's 10 MB.
+    setting is the only body size limit below API Gateway's 10 MB. (The ADU Fit
+    Check survey reader takes survey images and enforces its own 1.5 MB limit.)
+
+    `probe = false` leaves a member out of the fleet probe: for an API on the
+    shared WAF that is not an MCP server, which the probe would report as failing.
   EOT
   type = map(object({
     host                = string
     rate_limit_per_5min = number
     allow_large_body    = optional(bool, false)
+    probe               = optional(bool, true)
   }))
   default = {
     ebird               = { host = "ebird.codeforanchorage.org", rate_limit_per_5min = 50 }
@@ -123,6 +128,10 @@ variable "fleet_waf_members" {
     living-atlas        = { host = "living-atlas.codeforanchorage.org", rate_limit_per_5min = 300 }
     sandiego-city       = { host = "sandiego-city-gis.codeforanchorage.org", rate_limit_per_5min = 300 }
     sandiego-regional   = { host = "sandiego-regional-gis.codeforanchorage.org", rate_limit_per_5min = 300, allow_large_body = true }
+    # 2026-11-30: not an MCP. The ADU Fit Check survey reader (adu-fit-check repo), on its
+    # default execute-api address. 50 per 5 minutes per IP is generous on purpose: groups
+    # test it together from one network. Its own daily quota (200 reads) caps the spend.
+    adu-survey-reader = { host = "61ifxlzls9.execute-api.us-west-2.amazonaws.com", rate_limit_per_5min = 50, allow_large_body = true, probe = false }
     worcester           = { host = "worcester-gis.codeforanchorage.org", rate_limit_per_5min = 300 }
   }
 

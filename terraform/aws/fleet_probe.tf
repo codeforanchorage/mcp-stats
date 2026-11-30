@@ -13,7 +13,8 @@
 # widgets or load upstream data APIs. Its log group is deliberately NOT
 # tagged Project=mcp-server, so discovery.tf never folds it into the fleet.
 #
-# Targets: every fleet_waf_members host, plus fleet_probe_extra_targets
+# Targets: every fleet_waf_members host (except members with probe = false,
+# which are not MCP servers), plus fleet_probe_extra_targets
 # (MCPs with no custom domain, e.g. Boston). Names in
 # fleet_probe_legacy_only get the core checks only (up + serving tools) --
 # for a server not yet on the 2026-07-28 revision.
@@ -25,7 +26,7 @@ locals {
       for name, m in var.fleet_waf_members : name => {
         url    = "https://${m.host}/mcp"
         modern = !contains(var.fleet_probe_legacy_only, name)
-      }
+      } if m.probe
     },
     var.fleet_probe_extra_targets,
   ) : {}
