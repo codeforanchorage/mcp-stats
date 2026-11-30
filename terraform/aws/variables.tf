@@ -130,7 +130,7 @@ variable "fleet_waf_members" {
     sandiego-regional   = { host = "sandiego-regional-gis.codeforanchorage.org", rate_limit_per_5min = 300, allow_large_body = true }
     # 2026-11-30: not an MCP. The ADU Fit Check survey reader (adu-fit-check repo), on its
     # default execute-api address. 50 per 5 minutes per IP is generous on purpose: groups
-    # test it together from one network. Its own daily quota (200 reads) caps the spend.
+    # test it together from one network. Its own daily quota (400 reads) caps the spend.
     adu-survey-reader = { host = "61ifxlzls9.execute-api.us-west-2.amazonaws.com", rate_limit_per_5min = 50, allow_large_body = true, probe = false }
     worcester           = { host = "worcester-gis.codeforanchorage.org", rate_limit_per_5min = 300 }
   }
