@@ -135,6 +135,9 @@ variable "fleet_waf_members" {
     adu-survey-reader = { host = "61ifxlzls9.execute-api.us-west-2.amazonaws.com", rate_limit_per_5min = 300, allow_large_body = true, probe = false }
     worcester         = { host = "worcester-gis.codeforanchorage.org", rate_limit_per_5min = 300 }
     alaska-law        = { host = "alaska-law.codeforanchorage.org", rate_limit_per_5min = 2000 } # 2026-12-02: new; mirrors its prod.tfvars, same reason as eCode
+    # 2026-12-02: new; mirrors its prod.tfvars. probe = false only until the DNS records for the
+    # custom domain exist at DreamHost: remove it then.
+    alaska-legislation = { host = "alaska-legislation.codeforanchorage.org", rate_limit_per_5min = 2000, probe = false }
   }
 
   validation {
