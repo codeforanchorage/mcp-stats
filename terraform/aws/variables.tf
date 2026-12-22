@@ -122,7 +122,7 @@ variable "fleet_waf_members" {
     alaska-geoportal    = { host = "alaska-geoportal.codeforanchorage.org", rate_limit_per_5min = 300, allow_large_body = true }
     alaska-checkbook    = { host = "alaska-checkbook.codeforanchorage.org", rate_limit_per_5min = 2000 }  # 2026-11-29: new; mirrors its prod.tfvars, same reason as eCode
     anchorage-checkbook = { host = "checkbook.codeforanchorage.org", rate_limit_per_5min = 2000 }         # 2026-11-17: same reason as eCode
-    anchorage-ecode     = { host = "anchorage-ecode.codeforanchorage.org", rate_limit_per_5min = 2000 }   # 2026-11-13: attorneys via Claude.ai share Anthropic egress IPs
+    anchorage-ecode     = { host = "anchorage-ecode.codeforanchorage.org", rate_limit_per_5min = 300 }    # 2026-12-21: back from 2000; Claude.ai traffic arrives spread over many egress IPs, so no single IP comes near this
     anchorage-parcels   = { host = "anchorage-parcels.codeforanchorage.org", rate_limit_per_5min = 2000 } # 2026-11-17: same reason as eCode
     audubon-iba         = { host = "audubon-iba.codeforanchorage.org", rate_limit_per_5min = 300 }
     living-atlas        = { host = "living-atlas.codeforanchorage.org", rate_limit_per_5min = 300 }
